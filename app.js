@@ -5,83 +5,17 @@
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ============ dark mode toggle ============
-   Two states: "follow the system" (nothing stored, meta = "light dark")
-   or an override of the opposite scheme (stored literally). Toggling back
-   to whatever the system wants clears the override instead of pinning it. */
+/* ============ dark mode toggle ============ */
 (function themeToggle() {
   const btn = document.getElementById("themeToggle");
-  const meta = document.querySelector('meta[name="color-scheme"]');
+  const root = document.documentElement;
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-  const system = () => (systemDark.matches ? "dark" : "light");
-  const rendered = () => (meta.content === "light dark" ? system() : meta.content);
-  const apply = (value) => {
-    meta.content = value === "dark" || value === "light" ? value : "light dark";
-  };
+  const current = () => root.dataset.theme || (systemDark.matches ? "dark" : "light");
 
   btn.addEventListener("click", () => {
-    const target = rendered() === "dark" ? "light" : "dark";
-    const stored = target === system() ? null : target;
-    apply(stored); // apply first, so the switch works even if storage is blocked
-    try {
-      if (stored) localStorage.setItem("theme", stored);
-      else localStorage.removeItem("theme");
-    } catch (e) {}
-  });
-
-  // stay in sync when the theme is changed in another tab
-  window.addEventListener("storage", (e) => {
-    if (e.key === "theme" || e.key === null) apply(e.newValue);
-  });
-})();
-
-/* ============ nav: inline links when they fit, popover menu when they don't ============
-   No hard-coded breakpoint: measure the inline row and collapse only if it overflows. */
-(function responsiveNav() {
-  const header = document.querySelector(".nav");
-  const menu = document.getElementById("navMenu");
-  const btn = document.querySelector(".nav__menu-btn");
-  if (!header || !menu || !btn) return;
-  const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
-  const isOpen = () => (supportsPopover ? menu.matches(":popover-open") : menu.classList.contains(":popover-open"));
-
-  if (!supportsPopover) {
-    // tiny fallback for browsers without the Popover API: plain open/close
-    btn.addEventListener("click", () => menu.classList.toggle(":popover-open"));
-  }
-
-  let lastWidth = 0;
-  function sync() {
-    const width = header.clientWidth;
-    const wide = header.classList.contains("is-wide");
-    // while collapsed, only re-measure when the header got wider (avoids layout thrash)
-    if (!wide && lastWidth && width <= lastWidth) { lastWidth = width; return; }
-    lastWidth = width;
-
-    const wasOpen = isOpen();
-    header.classList.add("is-measuring", "is-wide");
-    const fits = header.scrollWidth <= header.clientWidth;
-    header.classList.toggle("is-wide", fits);
-    if (fits) {
-      menu.removeAttribute("popover");
-      menu.classList.remove(":popover-open");
-    } else if (!menu.hasAttribute("popover")) {
-      menu.setAttribute("popover", "auto");
-      if (wasOpen && supportsPopover) menu.showPopover();
-    }
-    requestAnimationFrame(() => header.classList.remove("is-measuring"));
-  }
-
-  const ro = new ResizeObserver(sync);
-  ro.observe(header);
-  ro.observe(menu);
-  sync();
-
-  // picking a section closes the menu
-  menu.addEventListener("click", (e) => {
-    if (!e.target.closest("a") || !isOpen()) return;
-    if (supportsPopover && menu.hasAttribute("popover")) menu.hidePopover();
-    else menu.classList.remove(":popover-open");
+    const next = current() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
   });
 })();
 
@@ -114,12 +48,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
   })();
 })();
 
-/* ============ scroll reveal ============
-   Native CSS scroll-driven animation does this where supported (styles.css).
-   This IntersectionObserver version only runs in browsers without it. */
+/* ============ scroll reveal ============ */
 (function scrollReveal() {
-  if (reducedMotion || CSS.supports("(animation-timeline: view()) and (animation-range: entry)")) return;
-  document.documentElement.classList.add("reveal-fallback");
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => e.isIntersecting && e.target.classList.add("visible"));
   }, { threshold: 0.12 });
@@ -131,15 +61,13 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
    delete a block to remove the effect
    ============================================================ */
 
-/* EFFECT 1: scroll progress bar — CSS scroll() timeline where supported,
-   this scroll listener only as a fallback */
+/* EFFECT 1: scroll progress bar */
 (function progressBar() {
   const bar = document.getElementById("progress");
-  if (!bar || CSS.supports("animation-timeline", "scroll()")) return;
   let ticking = false;
   function update() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    bar.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
     ticking = false;
   }
   window.addEventListener("scroll", () => {
@@ -162,43 +90,21 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
     link.classList.add("plucked");
   }
 
-  // mirror the visual state for screen readers, and pluck the newly active string
-  let current = null;
-  function setCurrent(link) {
-    if (link === current) return;
-    if (link) pluck(link);
-    current = link;
-    dots.forEach((d) => {
-      d.classList.toggle("active", d === link);
-      if (d === link) d.setAttribute("aria-current", "true");
-      else d.removeAttribute("aria-current");
-    });
-  }
-
-  dots.forEach((d) => d.addEventListener("click", () => pluck(d)));
-
-  if (CSS.supports("scroll-target-group: auto")) {
-    // native scrollspy: CSS :target-current does the highlighting; sync ARIA when scrolling settles
-    const sync = () => setCurrent(document.querySelector(".rail a:target-current"));
-    sync();
-    document.addEventListener("scrollend", sync);
-    // instant jumps don't always fire scrollend, so a debounced scroll check backs it up
-    let t;
-    window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(sync, 150); }, { passive: true });
-    return;
-  }
-
-  // fallback: IntersectionObserver
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      setCurrent(dots.find((d) => d.getAttribute("href") === `#${entry.target.id}`) || null);
+      dots.forEach((d) => {
+        const isActive = d.getAttribute("href") === `#${entry.target.id}`;
+        if (isActive && !d.classList.contains("active")) pluck(d);
+        d.classList.toggle("active", isActive);
+      });
     });
   }, { rootMargin: "-40% 0px -55% 0px" });
 
   dots.forEach((d) => {
     const target = document.querySelector(d.getAttribute("href"));
     if (target) io.observe(target);
+    d.addEventListener("click", () => pluck(d));
   });
 })();
 
@@ -241,13 +147,6 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
   const CHARS = "abcdefghijklmnopqrstuvwxyz<>/#{}*";
   function decode(el) {
     const original = el.textContent;
-    // screen readers get the real title, not the scramble
-    const shown = document.createElement("span");
-    shown.setAttribute("aria-hidden", "true");
-    const real = document.createElement("span");
-    real.className = "visually-hidden";
-    real.textContent = original;
-    el.replaceChildren(real, shown);
     let frame = 0;
     (function tick() {
       let out = "";
@@ -257,10 +156,9 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
         if (ch === " " || frame > i * 1.6 + 5) { out += ch; }
         else { out += CHARS[Math.floor(Math.random() * CHARS.length)]; settled = false; }
       }
-      shown.textContent = out;
+      el.textContent = out;
       frame++;
       if (!settled) requestAnimationFrame(tick);
-      else el.textContent = original;
     })();
   }
   const io = new IntersectionObserver((entries) => {
