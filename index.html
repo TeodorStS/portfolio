@@ -5,24 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teodor Stoyanov</title>
   <meta name="description" content="Teodor Stoyanov — Computer Science student at TU Dublin interested in systems development and AI. Projects, experience and skills.">
-  <!-- follow the system theme by default; app.js swaps this to "light" or "dark" when the toggle pins one -->
-  <meta name="color-scheme" content="light dark">
-  <!-- apply a saved theme before first paint (kept tiny on purpose) -->
-  <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.querySelector('meta[name="color-scheme"]').content = t; } catch (e) {}</script>
-  <link rel="canonical" href="https://teodorstoyanov.dev/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Teodor Stoyanov">
-  <meta property="og:description" content="Computer Science student at TU Dublin building software and the infrastructure it runs on.">
-  <meta property="og:url" content="https://teodorstoyanov.dev/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e8474'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='30' fill='%23fff'%3ETS%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- apply a saved theme before first paint -->
+  <script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
-
-  <a class="skip-link" href="#projects">Skip to content</a>
 
   <!-- EFFECT 1: scroll progress bar -->
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -39,39 +29,24 @@
   <!-- ============ NAV ============ -->
   <header class="nav">
     <a class="nav__logo" href="#top">Teodor Stoyanov</a>
-    <!-- one nav at every size: a popover menu when the links don't fit, inline when they do (app.js measures) -->
     <nav class="nav__links" aria-label="Sections">
-      <button class="nav__menu-btn" type="button" popovertarget="navMenu" aria-controls="navMenu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <span class="visually-hidden">Menu</span>
-      </button>
-      <ul class="nav__menu" id="navMenu" popover="auto">
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
     </nav>
     <div class="nav__actions">
-      <!-- both states are in the markup; CSS shows the one that matches the current scheme -->
-      <button class="theme-toggle" id="themeToggle" type="button">
-        <span class="when-light">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          <span class="visually-hidden">Switch to dark theme</span>
-        </span>
-        <span class="when-dark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <span class="visually-hidden">Switch to light theme</span>
-        </span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a class="btn btn--primary btn--sm nav__cta" href="#contact">Say hello</a>
+      <a class="btn btn--primary btn--sm" href="#contact">Say hello</a>
     </div>
   </header>
 
   <main id="top">
 
     <!-- ============ HERO ============ -->
-    <section class="hero" id="intro" tabindex="-1">
+    <section class="hero" id="intro">
       <div class="container hero__grid">
         <div class="hero__copy">
           <p class="eyebrow mono">Computer Science · TU Dublin · Systems &amp; AI</p>
@@ -102,7 +77,7 @@
               <label class="terminal__prompt mono" for="termInput">$</label>
               <input class="terminal__input mono" id="termInput" type="text"
                      autocomplete="off" autocapitalize="off" spellcheck="false"
-                     enterkeyhint="send" placeholder="type 'help' and hit enter" aria-label="Terminal input">
+                     placeholder="type 'help' and hit enter" aria-label="Terminal input">
             </form>
           </div>
         </div>
@@ -110,7 +85,7 @@
     </section>
 
     <!-- ============ PROJECTS ============ -->
-    <section class="section" id="projects" tabindex="-1">
+    <section class="section" id="projects">
       <div class="container">
         <p class="eyebrow mono reveal">01 — Projects</p>
         <div class="projects__head">
@@ -199,7 +174,7 @@
     </section>
 
     <!-- ============ EXPERIENCE ============ -->
-    <section class="section section--warm" id="experience" tabindex="-1">
+    <section class="section section--warm" id="experience">
       <div class="container">
         <p class="eyebrow mono reveal">02 — Experience</p>
         <h2 class="section__title reveal">Experience &amp; education</h2>
@@ -209,7 +184,7 @@
           <article class="timeline__item reveal">
             <p class="timeline__date mono">May 2026 — now</p>
             <div class="timeline__body">
-              <h4 class="timeline__role">Systems Administrator · <span>CS++, TU Dublin CS Society</span></h4>
+              <h3 class="timeline__role">Systems Administrator · <span>CS++, TU Dublin CS Society</span></h3>
               <p class="timeline__desc">Volunteer committee role managing the society's server infrastructure. I build and host games that help register new members, maintain the society's main website, and keep its virtual machines and infrastructure up to date.</p>
             </div>
           </article>
@@ -223,7 +198,7 @@
           <article class="timeline__item reveal">
             <p class="timeline__date mono">Jun — Aug 2026</p>
             <div class="timeline__body">
-              <h4 class="timeline__role">Waiter (summer job) · <span>Bulgartransgas, Varna</span></h4>
+              <h3 class="timeline__role">Waiter (summer job) · <span>Bulgartransgas, Varna</span></h3>
               <p class="timeline__desc">I worked as part of a busy team, coordinating with colleagues to keep service running smoothly.</p>
             </div>
           </article>
@@ -234,14 +209,14 @@
           <article class="timeline__item reveal">
             <p class="timeline__date mono">Sept 2025 — May 2029</p>
             <div class="timeline__body">
-              <h4 class="timeline__role">BSc (Hons) Computer Science · <span>TU Dublin (TU856)</span></h4>
+              <h3 class="timeline__role">BSc (Hons) Computer Science · <span>TU Dublin (TU856)</span></h3>
               <p class="timeline__desc">Modules include Programming, Data Structures &amp; Algorithms, Web Development, Computer Architecture, Operating Systems, Mathematics and Microprocessors. My current GPA is 3.8/4, and I placed 2nd and 3rd in hackathons focused on solving sustainability problems.</p>
             </div>
           </article>
           <article class="timeline__item reveal">
             <p class="timeline__date mono">Sept 2020 — May 2025</p>
             <div class="timeline__body">
-              <h4 class="timeline__role">High School of Mathematics "Dr. Petar Beron" · <span>Varna, Bulgaria</span></h4>
+              <h3 class="timeline__role">High School of Mathematics "Dr. Petar Beron" · <span>Varna, Bulgaria</span></h3>
               <p class="timeline__desc">A school focused on Mathematics, Programming and English, where I studied programming in C#, MySQL, data structures &amp; algorithms and advanced mathematics.</p>
             </div>
           </article>
@@ -250,7 +225,7 @@
     </section>
 
     <!-- ============ SKILLS ============ -->
-    <section class="section" id="skills" tabindex="-1">
+    <section class="section" id="skills">
       <div class="container">
         <p class="eyebrow mono reveal">03 — Skills</p>
         <h2 class="section__title reveal">Toolbox</h2>
@@ -281,10 +256,8 @@
       </div>
     </section>
 
-  </main>
-
-  <!-- ============ CONTACT ============ -->
-  <footer class="footer" id="contact" tabindex="-1">
+    <!-- ============ CONTACT ============ -->
+    <footer class="footer" id="contact">
       <div class="container footer__inner">
         <h2 class="footer__title reveal">Let's build something.</h2>
         <a class="btn btn--primary btn--lg magnetic reveal" href="mailto:tedistoyanov06ie@gmail.com">tedistoyanov06ie@gmail.com</a>
@@ -341,7 +314,9 @@
         </nav>
         <p class="footer__fine mono">© 2026 Teodor Stoyanov · Dublin, Ireland</p>
       </div>
-  </footer>
+    </footer>
+
+  </main>
 
   <script src="app.js"></script>
 </body>
